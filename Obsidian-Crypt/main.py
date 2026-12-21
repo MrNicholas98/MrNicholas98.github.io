@@ -55,9 +55,12 @@ async def decrypt_endpoint(file: UploadFile = File(...), password: str = Form(..
         # Execute decryption & structural verification
         decrypted_path = engine.decrypt_file(file_path, password)
         
-        # Clean up temporary .crypt file
-        if os.path.exists(file_path):
-            os.remove(file_path)
+        await file.close()
+        try:
+            if os.path.exists(file_path):
+                os.remove(file_path)
+        except PermissionError:
+            pass
             
         return {
             "status": "success",
