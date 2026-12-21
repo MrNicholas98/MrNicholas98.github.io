@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NickCanvas</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 2rem; }
+    .app { max-width: 720px; margin: 0 auto; display: grid; gap: 1rem; }
+    .row { display: flex; gap: 0.5rem; }
+    input { flex: 1; padding: 0.75rem; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; }
+    button { padding: 0.75rem 1.25rem; border-radius: 8px; border: 0; background: #38bdf8; color: #0f172a; font-weight: 600; cursor: pointer; }
+    #status { font-size: 0.9rem; color: #94a3b8; }
+    #outputImg, #fallbackCanvas { max-width: 100%; border-radius: 10px; border: 1px solid #334155; }
+    #outputImg { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>NickCanvas</h1>
+    <div class="row">
+      <input id="promptInput" type="text" placeholder="Describe an image to generate..." />
+      <button id="generateBtn" type="button">Generate</button>
+    </div>
+    <div id="status">Ready.</div>
+    <img id="outputImg" alt="Generated image" />
+    <canvas id="fallbackCanvas" width="640" height="360"></canvas>
+  </div>
+
+  <script>
+    const promptInput = document.getElementById("promptInput");
+    const generateBtn = document.getElementById("generateBtn");
+    const statusEl = document.getElementById("status");
+    const imgEl = document.getElementById("outputImg");
+    const canvas = document.getElementById("fallbackCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function drawFallback(promptText) {
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#1d4ed8");
+      grad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 20px system-ui, sans-serif";
+      ctx.fillText("NickCanvas Local Fallback", 28, 56);
+      ctx.font = "16px system-ui, sans-serif";
+      ctx.fillText(promptText || "No prompt provided", 28, 96);
+      imgEl.style.display = "none";
+      canvas.style.display = "block";
+    }
+
+    drawFallback("Waiting for your first prompt...");
+
+    generateBtn.addEventListener("click", async () => {
+      const prompt = promptInput.value.trim();
+      if (!prompt) return;
+      statusEl.textContent = "Generating...";
+      try {
+        const res = await fetch("http://127.0.0.1:8000/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt })
+        });
+        const data = await res.json();
+        if (data.mode === "cloudflare" && data.image_base64) {
+          imgEl.src = `data:image/png;base64,${data.image_base64}`;
+          imgEl.style.display = "block";
+          canvas.style.display = "none";
+          statusEl.textContent = "Rendered via Cloudflare Workers AI.";
+        } else {
+          drawFallback(prompt);
+          statusEl.textContent = `Local fallback active (${data.reason || "no backend image"}).`;
+        }
+      } catch (err) {
+        drawFallback(prompt);
+        statusEl.textContent = `Backend unreachable (${err.message}). Local fallback drawn.`;
+      }
+    });
+  </script>
+</body>
+</html>
