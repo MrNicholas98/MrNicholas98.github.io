@@ -65,6 +65,19 @@
             box-shadow: 0 0 20px rgba(6, 182, 212, 0.35);
             background-color: rgba(6, 182, 212, 0.1);
         }
+        .nickcanvas-highlight {
+            border: 2px solid #ec4899 !important;
+            background-color: rgba(236, 72, 153, 0.06);
+            border-radius: 8px;
+            padding: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(236, 72, 153, 0.15);
+        }
+        .nickcanvas-highlight:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(236, 72, 153, 0.35);
+            background-color: rgba(236, 72, 153, 0.1);
+        }
         .status-badge {
             opacity: 0.85;
             cursor: default;
@@ -85,7 +98,7 @@
 
         <h3>My Technical Skills:</h3>
         <ul>
-            <li><strong>AI, LLMs & Deep Learning:</strong> Google Agent Development Kit (ADK), Gemini Models, PyTorch, Custom Transformer Architectures, Multi-Head Attention, Byte-Pair Encoding (tiktoken), Python (Scikit-learn, TensorFlow), Predictive Analytics</li>
+            <li><strong>AI, LLMs & Deep Learning:</strong> Google Agent Development Kit (ADK), Gemini Models, Diffusion & Image Generation (FLUX), PyTorch, Custom Transformer Architectures, Multi-Head Attention, Byte-Pair Encoding (tiktoken), Python (Scikit-learn, TensorFlow), Predictive Analytics</li>
             <li><strong>Backend & Cloud Architecture:</strong> FastAPI, RESTful API Design, Async Gateways, Google Cloud (Cloud Run, gcloud CLI), Containerization (Docker), Microservices, Cloud Deployment (Render, Cloudflare)</li>
             <li><strong>DevOps & Engineering Tools:</strong> Git/GitHub Version Control, Docker Workflows, CI/CD Workflows, Linux Terminal, Environment Management, VS Code</li>
             <li><strong>Frontend & Web Engineering:</strong> Responsive HTML5/CSS3, JavaScript (ES6+), Interactive Dashboard UIs, Asynchronous Data Ingestion</li>
@@ -174,13 +187,22 @@
                     <a href="https://github.com/MrNicholas98/Agentic-Nick" target="_blank">Explore Repository 🖥️</a>
                 </div>
             </div>
+
+            <div class="project-item nickcanvas-highlight">
+                <h4>10. 🎨 NickCanvas: AI Image Generation Studio</h4>
+                <p><strong>Generative AI & Full-Stack APIs:</strong> An AI-powered image generation web studio backed by an asynchronous FastAPI service and Cloudflare Workers AI (<code>flux-1-schnell</code>), with a clean browser interface and <code>.env</code> secret isolation.</p>
+                <div class="project-links">
+                    <a href="./NickCanvas/index.html" target="_blank">Open Studio UI 🎨</a>
+                    <a href="https://github.com/MrNicholas98/MrNicholas98.github.io/tree/main/NickCanvas" target="_blank">Explore Repository 🖥️</a>
+                </div>
+            </div>
         </div>
     </section>
 
     <section class="about-me">
         <h2>About Me</h2>
         <p>I am a Computer Science graduate specializing in Full-Stack Artificial Intelligence, Cloud Systems Engineering, and Cybersecurity. I design and engineer scalable, production-ready systems that bridge backend ML pipelines, generative AI models, secure data ingestion gateways, and live frontend interfaces.</p>
-        <p>My work spans building custom Large Language Models (LLMs), architecting agentic workflows with Google ADK and Gemini, designing asynchronous microservices with FastAPI, containerizing workflows with Docker, automating deployment pipelines across cloud platforms (including Google Cloud Run), and securing data structures with advanced encryption standards.</p>
+        <p>My work spans building custom Large Language Models (LLMs) and image generation studios, architecting agentic workflows with Google ADK and Gemini, designing asynchronous microservices with FastAPI, containerizing workflows with Docker, automating deployment pipelines across cloud platforms (including Google Cloud Run and Cloudflare Workers AI), and securing data structures with advanced encryption standards.</p>
 
         <h3>My Multilingual Communication:</h3>
         <ul>
