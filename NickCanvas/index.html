@@ -5,78 +5,265 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NickCanvas Studio</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; background: #0f172a; color: #f8fafc; }
-    .row { display: flex; gap: 10px; margin-bottom: 16px; }
-    input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 16px; }
-    button { padding: 12px 18px; border: 0; border-radius: 8px; cursor: pointer; font-weight: 600; }
-    #generateBtn { background: #ec4899; color: #fff; }
-    #regenerateBtn { background: #334155; color: #fff; }
-    #status { margin: 12px 0; color: #cbd5e1; min-height: 22px; }
-    #preview { width: 100%; max-height: 540px; object-fit: contain; border-radius: 10px; display: none; background: #020617; }
-    #fallbackBox { display: none; padding: 16px; border-radius: 10px; background: #1e293b; border: 1px dashed #ec4899; }
+    :root {
+      --bg: #0f172a;
+      --panel: #162033;
+      --field: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #ec4899;
+      --accent-hover: #db2777;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 780px;
+      margin: 36px auto;
+      padding: 0 16px 40px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    h1 { margin: 0 0 16px; }
+    .controls {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    input, select {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--field);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    input { flex: 1 1 280px; min-width: 0; }
+    input:focus, select:focus { border-color: var(--accent); }
+    button {
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    #generateBtn { background: var(--accent); color: #fff; }
+    #generateBtn:hover:not(:disabled) { background: var(--accent-hover); }
+    #regenerateBtn, #downloadBtn { background: var(--border); color: #fff; }
+    #statusBar {
+      margin: 14px 0;
+      color: var(--muted);
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 3px solid rgba(236, 72, 153, 0.25);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: none;
+      flex-shrink: 0;
+    }
+    #statusBar.loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #preview {
+      width: 100%;
+      max-height: 540px;
+      object-fit: contain;
+      border-radius: 10px;
+      display: none;
+      background: #020617;
+    }
+    #fallbackBox {
+      display: none;
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--field);
+      border: 1px dashed var(--accent);
+    }
   </style>
 </head>
 <body>
   <h1>NickCanvas Studio</h1>
-  <div class="row">
-    <input id="promptInput" type="text" placeholder="Describe an image to generate..." />
-    <button id="generateBtn" type="button">Generate</button>
-    <button id="regenerateBtn" type="button" disabled>Regenerate</button>
+
+  <div class="controls">
+    <div class="row">
+      <input id="promptInput" type="text" placeholder="Describe an image to generate..." />
+      <button id="generateBtn" type="button">Generate</button>
+      <button id="regenerateBtn" type="button" disabled>Regenerate</button>
+      <button id="downloadBtn" type="button" disabled>Download</button>
+    </div>
+
+    <div class="options">
+      <label>
+        Aspect Ratio
+        <select id="aspectRatioSelect">
+          <option value="1:1" selected>1:1 (Square)</option>
+          <option value="16:9">16:9 (Widescreen)</option>
+          <option value="9:16">9:16 (Portrait / Mobile)</option>
+          <option value="4:3">4:3 (Editorial)</option>
+        </select>
+      </label>
+
+      <label>
+        Style Preset
+        <select id="styleSelect">
+          <option value="" selected>None (Raw Prompt)</option>
+          <option value="cinematic editorial photography, dramatic lighting">Editorial Photo</option>
+          <option value="ultra-detailed digital concept art, crisp rim light">Concept Art</option>
+          <option value="3d isometric render, studio softbox lighting">3D Render</option>
+          <option value="minimalist vector poster art, bold shapes">Minimal Poster</option>
+        </select>
+      </label>
+    </div>
   </div>
-  <div id="status"></div>
+
+  <div id="statusBar">
+    <span class="spinner" aria-hidden="true"></span>
+    <span id="statusText">Ready.</span>
+  </div>
+
   <img id="preview" alt="Generated image" />
   <div id="fallbackBox"></div>
 
   <script>
     const API_BASE = "https://nickcanvas-api.onrender.com";
     const promptInput = document.getElementById("promptInput");
+    const aspectRatioSelect = document.getElementById("aspectRatioSelect");
+    const styleSelect = document.getElementById("styleSelect");
     const generateBtn = document.getElementById("generateBtn");
     const regenerateBtn = document.getElementById("regenerateBtn");
-    const statusEl = document.getElementById("status");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const statusBar = document.getElementById("statusBar");
+    const statusText = document.getElementById("statusText");
     const previewEl = document.getElementById("preview");
     const fallbackBox = document.getElementById("fallbackBox");
 
-    let lastPrompt = "";
+    const loadingMessages = [
+      "Hold on, warming up NickCanvas on Render...",
+      "Sending prompt to Cloudflare Workers AI (flux-1-schnell)...",
+      "Rendering details and lighting...",
+      "Almost there, finishing up..."
+    ];
 
-    async function runGenerate(promptText) {
-      const clean = promptText.trim();
-      if (!clean) return;
-      lastPrompt = clean;
+    let lastPrompt = "";
+    let lastAspectRatio = "1:1";
+    let lastStyle = "";
+    let statusTimer = null;
+
+    function buildPrompt(text, style) {
+      return style ? `${text}, ${style}` : text;
+    }
+
+    function startLoading() {
+      let i = 0;
       generateBtn.disabled = true;
       regenerateBtn.disabled = true;
-      statusEl.textContent = "Generating...";
+      statusBar.classList.add("loading");
+      statusText.textContent = loadingMessages[0];
+      clearInterval(statusTimer);
+      statusTimer = setInterval(() => {
+        i = (i + 1) % loadingMessages.length;
+        statusText.textContent = loadingMessages[i];
+      }, 4500);
+    }
+
+    function stopLoading(msg) {
+      clearInterval(statusTimer);
+      statusBar.classList.remove("loading");
+      statusText.textContent = msg;
+      generateBtn.disabled = false;
+      regenerateBtn.disabled = !lastPrompt;
+    }
+
+    async function runGenerate(promptText, aspectRatio, style) {
+      const clean = promptText.trim();
+      if (!clean) return;
+
+      lastPrompt = clean;
+      lastAspectRatio = aspectRatio;
+      lastStyle = style;
+
+      startLoading();
       fallbackBox.style.display = "none";
 
       try {
         const res = await fetch(`${API_BASE}/generate`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: clean }),
+          body: JSON.stringify({ prompt: buildPrompt(clean, style) }),
         });
         const data = await res.json();
 
-        if (data.mode === "cloudflare" && data.image_base64) {
+        if (res.ok && data.mode === "cloudflare" && data.image_base64) {
           previewEl.src = `data:image/png;base64,${data.image_base64}`;
           previewEl.style.display = "block";
-          statusEl.textContent = "Done.";
+          downloadBtn.disabled = false;
+          stopLoading(`Done (${aspectRatio}).`);
         } else {
           previewEl.style.display = "none";
-          fallbackBox.textContent = `Fallback mode: ${data.reason || "No image returned"} — Prompt: "${clean}"`;
+          downloadBtn.disabled = true;
+          fallbackBox.textContent = `Fallback mode: ${data.detail || data.reason || "No image returned"} — Prompt: "${buildPrompt(clean, style)}"`;
           fallbackBox.style.display = "block";
-          statusEl.textContent = "Returned fallback.";
+          stopLoading("Returned fallback.");
         }
       } catch (err) {
-        statusEl.textContent = `Request failed: ${err.message}`;
-      } finally {
-        generateBtn.disabled = false;
-        regenerateBtn.disabled = !lastPrompt;
+        downloadBtn.disabled = true;
+        stopLoading(`Request failed: ${err.message}`);
       }
     }
 
-    generateBtn.addEventListener("click", () => runGenerate(promptInput.value));
-    regenerateBtn.addEventListener("click", () => runGenerate(lastPrompt || promptInput.value));
+    generateBtn.addEventListener("click", () =>
+      runGenerate(promptInput.value, aspectRatioSelect.value, styleSelect.value)
+    );
+    regenerateBtn.addEventListener("click", () =>
+      runGenerate(
+        lastPrompt || promptInput.value,
+        lastAspectRatio || aspectRatioSelect.value,
+        lastStyle || styleSelect.value
+      )
+    );
     promptInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") runGenerate(promptInput.value);
+      if (e.key === "Enter") {
+        runGenerate(promptInput.value, aspectRatioSelect.value, styleSelect.value);
+      }
+    });
+    downloadBtn.addEventListener("click", () => {
+      if (!previewEl.src) return;
+      const a = document.createElement("a");
+      a.href = previewEl.src;
+      a.download = `nickcanvas-${Date.now()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     });
   </script>
 </body>
