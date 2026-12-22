@@ -3,79 +3,80 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NickCanvas</title>
+  <title>NickCanvas Studio</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 2rem; }
-    .app { max-width: 720px; margin: 0 auto; display: grid; gap: 1rem; }
-    .row { display: flex; gap: 0.5rem; }
-    input { flex: 1; padding: 0.75rem; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; }
-    button { padding: 0.75rem 1.25rem; border-radius: 8px; border: 0; background: #38bdf8; color: #0f172a; font-weight: 600; cursor: pointer; }
-    #status { font-size: 0.9rem; color: #94a3b8; }
-    #outputImg, #fallbackCanvas { max-width: 100%; border-radius: 10px; border: 1px solid #334155; }
-    #outputImg { display: none; }
+    body { font-family: Arial, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; background: #0f172a; color: #f8fafc; }
+    .row { display: flex; gap: 10px; margin-bottom: 16px; }
+    input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 16px; }
+    button { padding: 12px 18px; border: 0; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    #generateBtn { background: #ec4899; color: #fff; }
+    #regenerateBtn { background: #334155; color: #fff; }
+    #status { margin: 12px 0; color: #cbd5e1; min-height: 22px; }
+    #preview { width: 100%; max-height: 540px; object-fit: contain; border-radius: 10px; display: none; background: #020617; }
+    #fallbackBox { display: none; padding: 16px; border-radius: 10px; background: #1e293b; border: 1px dashed #ec4899; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <h1>NickCanvas</h1>
-    <div class="row">
-      <input id="promptInput" type="text" placeholder="Describe an image to generate..." />
-      <button id="generateBtn" type="button">Generate</button>
-    </div>
-    <div id="status">Ready.</div>
-    <img id="outputImg" alt="Generated image" />
-    <canvas id="fallbackCanvas" width="640" height="360"></canvas>
+  <h1>NickCanvas Studio</h1>
+  <div class="row">
+    <input id="promptInput" type="text" placeholder="Describe an image to generate..." />
+    <button id="generateBtn" type="button">Generate</button>
+    <button id="regenerateBtn" type="button" disabled>Regenerate</button>
   </div>
+  <div id="status"></div>
+  <img id="preview" alt="Generated image" />
+  <div id="fallbackBox"></div>
 
   <script>
+    const API_BASE = "https://nickcanvas-api.onrender.com";
     const promptInput = document.getElementById("promptInput");
     const generateBtn = document.getElementById("generateBtn");
+    const regenerateBtn = document.getElementById("regenerateBtn");
     const statusEl = document.getElementById("status");
-    const imgEl = document.getElementById("outputImg");
-    const canvas = document.getElementById("fallbackCanvas");
-    const ctx = canvas.getContext("2d");
+    const previewEl = document.getElementById("preview");
+    const fallbackBox = document.getElementById("fallbackBox");
 
-    function drawFallback(promptText) {
-      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, "#1d4ed8");
-      grad.addColorStop(1, "#0f172a");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "bold 20px system-ui, sans-serif";
-      ctx.fillText("NickCanvas Local Fallback", 28, 56);
-      ctx.font = "16px system-ui, sans-serif";
-      ctx.fillText(promptText || "No prompt provided", 28, 96);
-      imgEl.style.display = "none";
-      canvas.style.display = "block";
-    }
+    let lastPrompt = "";
 
-    drawFallback("Waiting for your first prompt...");
-
-    generateBtn.addEventListener("click", async () => {
-      const prompt = promptInput.value.trim();
-      if (!prompt) return;
+    async function runGenerate(promptText) {
+      const clean = promptText.trim();
+      if (!clean) return;
+      lastPrompt = clean;
+      generateBtn.disabled = true;
+      regenerateBtn.disabled = true;
       statusEl.textContent = "Generating...";
+      fallbackBox.style.display = "none";
+
       try {
-        const res = await fetch("http://127.0.0.1:8000/generate", {
+        const res = await fetch(`${API_BASE}/generate`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt })
+          body: JSON.stringify({ prompt: clean }),
         });
         const data = await res.json();
+
         if (data.mode === "cloudflare" && data.image_base64) {
-          imgEl.src = `data:image/png;base64,${data.image_base64}`;
-          imgEl.style.display = "block";
-          canvas.style.display = "none";
-          statusEl.textContent = "Rendered via Cloudflare Workers AI.";
+          previewEl.src = `data:image/png;base64,${data.image_base64}`;
+          previewEl.style.display = "block";
+          statusEl.textContent = "Done.";
         } else {
-          drawFallback(prompt);
-          statusEl.textContent = `Local fallback active (${data.reason || "no backend image"}).`;
+          previewEl.style.display = "none";
+          fallbackBox.textContent = `Fallback mode: ${data.reason || "No image returned"} — Prompt: "${clean}"`;
+          fallbackBox.style.display = "block";
+          statusEl.textContent = "Returned fallback.";
         }
       } catch (err) {
-        drawFallback(prompt);
-        statusEl.textContent = `Backend unreachable (${err.message}). Local fallback drawn.`;
+        statusEl.textContent = `Request failed: ${err.message}`;
+      } finally {
+        generateBtn.disabled = false;
+        regenerateBtn.disabled = !lastPrompt;
       }
+    }
+
+    generateBtn.addEventListener("click", () => runGenerate(promptInput.value));
+    regenerateBtn.addEventListener("click", () => runGenerate(lastPrompt || promptInput.value));
+    promptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runGenerate(promptInput.value);
     });
   </script>
 </body>
