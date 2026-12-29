@@ -82,6 +82,52 @@
             opacity: 0.85;
             cursor: default;
         }
+        .project-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .project-links a,
+        .project-links .status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            box-sizing: border-box;
+        }
+        @media (max-width: 768px) {
+            .project-item {
+                overflow: hidden;
+                box-sizing: border-box;
+                padding: 14px !important;
+            }
+            .project-item:hover,
+            .project-highlight:hover,
+            .crypt-highlight:hover,
+            .sentinel-highlight:hover,
+            .nick-llm-highlight:hover,
+            .agentic-nick-highlight:hover,
+            .nickcanvas-highlight:hover {
+                transform: none;
+            }
+            .project-item h4,
+            .project-item p {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+            .project-links {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            .project-links a,
+            .project-links .status-badge {
+                width: 100%;
+                white-space: normal;
+                text-align: center;
+            }
+        }
     </style>
 </head>
 <body>
@@ -184,7 +230,7 @@
                 <p><strong>Google ADK, Gemini & Cloud Run Architecture:</strong> An autonomous agentic AI system built with Google's Agent Development Kit (ADK) and Gemini models under Google Cloud project <code>agentic-nick-adk</code>, backed up on GitHub with Cloud Run deployment pending billing linkage.</p>
                 <div class="project-links">
                     <span class="status-badge">Cloud Run Pending ⏳</span>
-                    <a href="https://github.com/MrNicholas98/google-agent-nick" target="_blank">
+                    <a href="https://github.com/MrNicholas98/google-agent-nick" target="_blank">Explore Repository 📦</a>
                 </div>
             </div>
 
