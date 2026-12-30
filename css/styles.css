@@ -17,6 +17,7 @@
 
 html {
     scroll-behavior: smooth;
+    overflow-x: hidden;
 }
 
 body {
@@ -28,6 +29,7 @@ body {
     color: var(--text-dark); /* Dark text for readability */
     -webkit-font-smoothing: antialiased; /* Smoother font rendering */
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
 }
 
 /* Ensure box-sizing is border-box for all elements for easier layout */
@@ -159,6 +161,9 @@ section h2::after { /* Underline effect for section titles */
 .skills-projects ul {
     list-style: none;
     padding: 0;
+    margin-left: 0;
+    margin-right: 0;
+    max-width: 100%;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -175,7 +180,10 @@ section h2::after { /* Underline effect for section titles */
     border: 1px solid #c8d9ff; /* Subtle border */
     text-align: center;
     font-size: 0.95em;
-    white-space: nowrap; /* Keep skill tags on one line */
+    max-width: 100%;
+    white-space: normal; /* Allow long skill pills to wrap instead of overflowing */
+    overflow-wrap: anywhere;
+    word-break: break-word;
     transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
@@ -201,6 +209,7 @@ section h2::after { /* Underline effect for section titles */
     display: flex;
     flex-direction: column;
     justify-content: space-between; /* Push buttons to bottom */
+    min-width: 0;
 }
 
 .project-item:hover {
@@ -326,6 +335,9 @@ footer {
     .skills-projects ul li {
         padding: 8px 15px; /* Smaller skill tags */
         font-size: 0.85em;
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 
     .project-list {
@@ -399,6 +411,9 @@ footer {
     .skills-projects ul li {
         padding: 6px 12px;
         font-size: 0.8em;
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 
     .project-item {
